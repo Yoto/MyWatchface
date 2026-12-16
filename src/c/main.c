@@ -7,27 +7,27 @@
 //   1段目: 月 (左) / 日 (中央) / 曜日 (右)
 //   2段目: 時刻 (HHMM, コロンなし・大)
 //   3段目: 和暦 (左) / 西暦 (右)
-// 文字は Big Shoulders Stencil Display Black で描画する。
+// 文字は Stencil JP Tall (Bungee 改変版) で描画する。
 // ---------------------------------------------------------------------------
 
 // レイアウト定数 (emery: 200 x 228)
-// フォントの UPM=2000、ascender=1971、cap height=1600。
-// 86px で最大数字送り幅は約46px。47pxの4セルに収める。
-// 日付と年も、各行の最長文字列が収まるサイズを選ぶ。
-#define ROW_DATE_Y     5
-#define ROW_DATE_H     52
-#define ROW_TIME_Y     61
-#define ROW_TIME_H     110
-#define ROW_ERA_Y      167
-#define ROW_ERA_H      61
+// Stencil JP Tall: UPM=1000、ascender=900、cap height=720。
+// 時刻122pxの最大送り幅45pxを47pxセルに収める。
+// キャップ高は約88px。上下の実描画位置はフォントメトリクスから調整。
+#define ROW_DATE_Y     3
+#define ROW_DATE_H     59
+#define ROW_TIME_Y     37
+#define ROW_TIME_H     137
+#define ROW_ERA_Y      160
+#define ROW_ERA_H      68
 #define SIDE_MARGIN    6
 #define ERA_SPLIT_X    92
 #define DIGIT_COUNT    4
 
 static Window    *s_window;
-static GFont      s_font_big;    // 時刻用 Big Shoulders Stencil 86px
-static GFont      s_font_med;    // 和暦西暦用 Big Shoulders Stencil 44px
-static GFont      s_font_small;  // 月日曜日用 Big Shoulders Stencil 38px
+static GFont      s_font_big;    // 時刻用 Stencil JP Tall 122px
+static GFont      s_font_med;    // 和暦西暦用 Stencil JP Tall 64px
+static GFont      s_font_small;  // 月日曜日用 Stencil JP Tall 50px
 static TextLayer *s_month_layer;
 static TextLayer *s_day_layer;
 static TextLayer *s_weekday_layer;
@@ -142,11 +142,11 @@ static void window_load(Window *window) {
     window_set_background_color(window, GColorBlack);
 
     s_font_big = fonts_load_custom_font(
-        resource_get_handle(RESOURCE_ID_FONT_BIG_SHOULDERS_86));
+        resource_get_handle(RESOURCE_ID_FONT_STENCIL_JP_TALL_122));
     s_font_med = fonts_load_custom_font(
-        resource_get_handle(RESOURCE_ID_FONT_BIG_SHOULDERS_44));
+        resource_get_handle(RESOURCE_ID_FONT_STENCIL_JP_TALL_64));
     s_font_small = fonts_load_custom_font(
-        resource_get_handle(RESOURCE_ID_FONT_BIG_SHOULDERS_38));
+        resource_get_handle(RESOURCE_ID_FONT_STENCIL_JP_TALL_50));
 
     // 1段目: 月 (左) / 日 (中央) / 曜日 (右)
     s_month_layer = make_text_layer(root,
