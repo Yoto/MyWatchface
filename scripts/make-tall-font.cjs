@@ -20,7 +20,10 @@ function makeFont(bytes){
   for(const cp of codes){
     const k=gid(cp);if(cp!==0&&!k)throw Error("Missing glyph "+cp);
     let p=offset("loca")+(I(h+50)?4:2)*k,lo=I(h+50)?W(p):2*U(p),hi=I(h+50)?W(p+4):2*U(p+2),q=offset("glyf")+lo;
-    const adv=Math.round(U(offset("hmtx")+4*Math.min(k,U(hh+34)-1))/2);
+    // Pebble always rasterizes glyph 0 as U+25AF, independently of characterRegex.
+    // The source .notdef box is larger than any digit; shrink only this fallback.
+    const fallbackScale=cp===0?0.5:1;
+    const adv=Math.round(U(offset("hmtx")+4*Math.min(k,U(hh+34)-1))/2*fallbackScale);
     loca.push(...pack32(glyf.length));
     let xmin=0,ymin=0,xmax=0,ymax=0;
     if(hi>lo){
@@ -30,8 +33,8 @@ function makeFont(bytes){
       while(flags.length<count){let f=d.getUint8(p++);flags.push(f);if(f&8){let r=d.getUint8(p++);while(r--)flags.push(f)}}
       if(flags.length!==count)throw Error("Invalid flags");
       let xs=[],ys=[],x=0,y=0;
-      for(let f of flags){if(f&2)x+=(f&16?1:-1)*d.getUint8(p++);else if(!(f&16)){x+=I(p);p+=2}xs.push(Math.round(x/2))}
-      for(let f of flags){if(f&4)y+=(f&32?1:-1)*d.getUint8(p++);else if(!(f&32)){y+=I(p);p+=2}ys.push(y)}
+      for(let f of flags){if(f&2)x+=(f&16?1:-1)*d.getUint8(p++);else if(!(f&16)){x+=I(p);p+=2}xs.push(Math.round(x/2*fallbackScale))}
+      for(let f of flags){if(f&4)y+=(f&32?1:-1)*d.getUint8(p++);else if(!(f&32)){y+=I(p);p+=2}ys.push(Math.round(y*fallbackScale))}
       if(p>offset("glyf")+hi)throw Error("Glyph overread");
       xmin=Math.min(...xs);xmax=Math.max(...xs);ymin=Math.min(...ys);ymax=Math.max(...ys);
       maxPoints=Math.max(maxPoints,count);maxContours=Math.max(maxContours,nc);
@@ -65,8 +68,16 @@ function makeFont(bytes){
   const a=Object.fromEntries(metrics.map(m=>[String.fromCharCode(m.cp),m.adv])),width=(s,size)=>[...s].reduce((n,c)=>n+Math.ceil(a[c]*size/1000),0);
   const digits="0123456789",months="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" "),days="MON TUE WED THU FRI SAT SUN".split(" ");
   const timeMax=Math.max(...[...digits].map(c=>width(c,122))),yearMax=Math.max(...[...digits].map(c=>width(c,64))),monthMax=Math.max(...months.map(s=>width(s,50))),weekdayMax=Math.max(...days.map(s=>width(s,50))),dayMax=Math.max(...Array.from({length:31},(_,i)=>width(String(i+1),50))),eraMax=Math.max(...[..."RHST"].flatMap(e=>Array.from({length:99},(_,i)=>width(e+(i+1),64))));
+  // Conservatively account for pixel-bound rounding in Pebble's 1bpp glyph cache.
+  const cacheChecks=[122,64,50].map(size=>{
+    const subset=metrics.filter(m=>m.cp===0||(size===122?m.cp>=48&&m.cp<=57:m.cp>=48&&m.cp<=90));
+    const sizes=subset.map(m=>({cp:m.cp,bytes:Math.ceil((Math.ceil((m.xmax-m.xmin)*size/1000)+2)*(Math.ceil((m.ymax-m.ymin)*size/1000)+2)/8)}));
+    const worst=sizes.reduce((a,b)=>a.bytes>=b.bytes?a:b);
+    if(worst.bytes>512)throw Error("Pebble glyph cache bound exceeded: "+JSON.stringify({size,...worst}));
+    return {size,...worst,fallback:sizes.find(m=>m.cp===0).bytes};
+  });
   if(timeMax>47||yearMax>25||monthMax+dayMax/2>94||weekdayMax+dayMax/2>94||eraMax>86)throw Error("Layout width check failed");
-  return {output,summary:{glyphs:codes.length,bytes:output.length,timeMax,yearMax,monthMax,weekdayMax,dayMax,eraMax,capHeight:122*0.72,oneWidth:(metrics.find(m=>m.cp===49).xmax-metrics.find(m=>m.cp===49).xmin)*122/1000}};
+  return {output,summary:{cacheChecks,glyphs:codes.length,bytes:output.length,timeMax,yearMax,monthMax,weekdayMax,dayMax,eraMax,capHeight:122*0.72,oneWidth:(metrics.find(m=>m.cp===49).xmax-metrics.find(m=>m.cp===49).xmin)*122/1000}};
 }
 if(process.argv.length!==4)throw Error('Usage: node scripts/make-tall-font.cjs input.ttf output.ttf');
 const source=fs.readFileSync(process.argv[2]);
