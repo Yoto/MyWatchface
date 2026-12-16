@@ -14,7 +14,8 @@
 └────────────────────┘
 ```
 
-- 文字は **Black Mustang**(時刻 116px、和暦・西暦 62px、月日・曜日 48px)で描画し、3段が 200×228px の画面全体に広がるよう配置しています。
+- 文字は **Big Shoulders Stencil Display Black** (時刻 86px、和暦・西暦 44px、月日・曜日 38px) で描画します。
+- 時刻と西暦は各桁を独立した固定幅のセルに中央揃えし、数字による位置ずれを防ぎます。
 - 和暦は令和・平成・昭和・大正に対応し、自動計算されます (例: 2026年 → `R8`)。
 - 時刻は Pebble 本体の 12/24 時間設定に追従します。
 - 天気表示は現在オフにしています(以前の実装は git 履歴の `src/pkjs/index.js` と AppMessage まわりを参照)。
@@ -39,8 +40,12 @@ pebble install --phone <スマートフォンのIPアドレス>
 | パス | 内容 |
 | --- | --- |
 | `src/c/main.c` | 文字盤本体 (レイアウト・和暦計算) |
-| `resources/fonts/BlackMustang.ttf` | 文字用フォント (ビルド時に数字・英大文字のみに絞って収録) |
+| `resources/fonts/BigShouldersStencilDisplay-Black.ttf` | 文字用フォント (ビルド時に数字・英大文字のみに絞って収録) |
 | `package.json` | プロジェクト定義 (対象プラットフォーム: emery、フォントリソース) |
 | `wscript` | ビルドスクリプト |
 
-[Black Mustang](https://www.dafont.com/black-mustang.font) フォント (© Linecreative) は**個人利用のみ無料**です。このリポジトリや文字盤を公開・配布する場合は、作者のライセンス条件を確認してください。
+フォントは [Big Shoulders Project](https://github.com/xotypeco/big_shoulders) の静的 TTF (Display Black) を改変せずに収録しています。SIL Open Font License 1.1 の著作権表示とライセンス全文は `resources/fonts/OFL-BigShoulders.txt` を参照してください。
+
+### 表示確認
+
+エミュレータまたは実機で `00:00`、`11:11`、`23:59`、`04:44`、および `MAY` / `WED` など幅の広い日付を確認してください。各桁の位置、文字の欠け、上下左右の安全マージンを確認します。

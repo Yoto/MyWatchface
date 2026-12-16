@@ -2,7 +2,9 @@
   "name": "stencil-jp-watchface",
   "author": "Yoto",
   "version": "1.0.0",
-  "keywords": ["pebble-app"],
+  "keywords": [
+    "pebble-app"
+  ],
   "private": true,
   "dependencies": {},
   "pebble": {
@@ -20,20 +22,20 @@
       "media": [
         {
           "type": "font",
-          "name": "FONT_BLACK_MUSTANG_116",
-          "file": "fonts/BlackMustang.ttf",
+          "name": "FONT_BIG_SHOULDERS_86",
+          "file": "fonts/BigShouldersStencilDisplay-Black.ttf",
           "characterRegex": "[0-9]"
         },
         {
           "type": "font",
-          "name": "FONT_BLACK_MUSTANG_62",
-          "file": "fonts/BlackMustang.ttf",
+          "name": "FONT_BIG_SHOULDERS_44",
+          "file": "fonts/BigShouldersStencilDisplay-Black.ttf",
           "characterRegex": "[0-9A-Z]"
         },
         {
           "type": "font",
-          "name": "FONT_BLACK_MUSTANG_48",
-          "file": "fonts/BlackMustang.ttf",
+          "name": "FONT_BIG_SHOULDERS_38",
+          "file": "fonts/BigShouldersStencilDisplay-Black.ttf",
           "characterRegex": "[0-9A-Z]"
         }
       ]
