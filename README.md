@@ -14,7 +14,7 @@
 └────────────────────┘
 ```
 
-- 文字は **Big Shoulders Stencil Display Black** (時刻 86px、和暦・西暦 44px、月日・曜日 38px) で描画します。
+- 文字は **Stencil JP Tall** (Bungee Regular 改変版、時刻122px、和暦・西暦64px、月日・曜日50px) で描画します。横方向50%に圧縮し、数字と英大文字のみを収録しています。
 - 時刻と西暦は各桁を独立した固定幅のセルに中央揃えし、数字による位置ずれを防ぎます。
 - 和暦は令和・平成・昭和・大正に対応し、自動計算されます (例: 2026年 → `R8`)。
 - 時刻は Pebble 本体の 12/24 時間設定に追従します。
@@ -40,11 +40,17 @@ pebble install --phone <スマートフォンのIPアドレス>
 | パス | 内容 |
 | --- | --- |
 | `src/c/main.c` | 文字盤本体 (レイアウト・和暦計算) |
-| `resources/fonts/BigShouldersStencilDisplay-Black.ttf` | 文字用フォント (ビルド時に数字・英大文字のみに絞って収録) |
+| `resources/fonts/StencilJPTall-Regular.ttf` | 文字用フォント (ビルド時に数字・英大文字のみに絞って収録) |
 | `package.json` | プロジェクト定義 (対象プラットフォーム: emery、フォントリソース) |
 | `wscript` | ビルドスクリプト |
 
-フォントは [Big Shoulders Project](https://github.com/xotypeco/big_shoulders) の静的 TTF (Display Black) を改変せずに収録しています。SIL Open Font License 1.1 の著作権表示とライセンス全文は `resources/fonts/OFL-BigShoulders.txt` を参照してください。
+フォントは [Bungee Regular](https://github.com/google/fonts/tree/main/ofl/bungee) (Copyright 2023 The Bungee Project Authors) を基に、横幅50%・縦100%に加工し、必要なASCII文字に絞り、ヒンティングを除去して上下メトリクスを調整した改変版です。改変版のフォント名は Stencil JP Tall です。SIL Open Font License 1.1 の著作権表示とライセンス全文は `resources/fonts/OFL-Bungee.txt` を参照してください。
+
+フォント生成は Node.js のみで再現できます。元のTTFは上流から取得してください（Git blob SHA: `59dfddc539f9ebbaf5134c7b272970d88aba0ba9`）。
+
+```sh
+node scripts/make-tall-font.cjs /path/to/Bungee-Regular.ttf resources/fonts/StencilJPTall-Regular.ttf
+```
 
 ### 表示確認
 

@@ -22,20 +22,20 @@
       "media": [
         {
           "type": "font",
-          "name": "FONT_BIG_SHOULDERS_86",
-          "file": "fonts/BigShouldersStencilDisplay-Black.ttf",
+          "name": "FONT_STENCIL_JP_TALL_122",
+          "file": "fonts/StencilJPTall-Regular.ttf",
           "characterRegex": "[0-9]"
         },
         {
           "type": "font",
-          "name": "FONT_BIG_SHOULDERS_44",
-          "file": "fonts/BigShouldersStencilDisplay-Black.ttf",
+          "name": "FONT_STENCIL_JP_TALL_64",
+          "file": "fonts/StencilJPTall-Regular.ttf",
           "characterRegex": "[0-9A-Z]"
         },
         {
           "type": "font",
-          "name": "FONT_BIG_SHOULDERS_38",
-          "file": "fonts/BigShouldersStencilDisplay-Black.ttf",
+          "name": "FONT_STENCIL_JP_TALL_50",
+          "file": "fonts/StencilJPTall-Regular.ttf",
           "characterRegex": "[0-9A-Z]"
         }
       ]
